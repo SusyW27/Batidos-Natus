@@ -1,110 +1,27 @@
-# ============================================
-# .gitignore para Batidos-Natus
-# ============================================
-
-# ============================================
 # Archivos del sistema
-# ============================================
 .DS_Store
 Thumbs.db
-desktop.ini
-*.tmp
+.zip
+.rar
 
-# ============================================
-# Editores y entornos de desarrollo
-# ============================================
+# Editores y entornos
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
-*.iml
-.project
-.classpath
-.settings/
 
-# ============================================
-# Archivos temporales y logs
-# ============================================
+# Archivos temporales
 *.log
-logs/
-error_log
-php_error_log
-*.cache
 *.tmp
 *.temp
 
-# ============================================
+# Dependencias (si las hubiera en el futuro)
+node_modules/
+.env
+
 # Archivos de backup
-# ============================================
 *.bak
 *.backup
-*.old
-*.orig
 
-# ============================================
-# Configuraciones locales (seguridad)
-# ============================================
-.env
-.env.local
-.env.*.local
-config.local.php
-*.local.php
-
-# ============================================
-# Dependencias (para futuros proyectos)
-# ============================================
-node_modules/
-vendor/
-bower_components/
-composer.lock
-package-lock.json
-yarn.lock
-
-# ============================================
-# Base de datos (evitar subir dumps grandes)
-# ============================================
-*.sql
-*.sql.gz
-*.sql.zip
-*.sql.bak
-
-# ============================================
-# Archivos de prueba
-# ============================================
-test/
-tests/
-*.test.js
-*.spec.js
-*.test.php
-
-# ============================================
-# Directorios de subida (archivos del admin)
-# ============================================
-img/productos/
-uploads/
-temp/
-
-# ============================================
-# Archivos comprimidos
-# ============================================
-*.zip
-*.rar
-*.7z
-*.tar.gz
-*.gz
-
-# ============================================
-# Archivos de imágenes generadas
-# ============================================
-*.min.js
-*.min.css
-*.map
-
-# ============================================
-# Archivos específicos del proyecto
-# ============================================
-# Mantén los archivos de estructura, pero ignora copias
-*-copia.html
-*-copy.html
-*-backup.html
+# Carpetas innecesarias
+replacement/

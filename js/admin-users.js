@@ -3,7 +3,7 @@ async function cargarUsuarios() {
     console.log('Cargando usuarios...');
     const tbody = document.getElementById('usuariosBody');
     if (tbody) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-message">Cargando usuarios...</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-message">Cargando usuarios...</td></tr>`;
     }
     
     try {
@@ -27,17 +27,18 @@ async function cargarUsuarios() {
         } else {
             console.error('Error al cargar usuarios:', data.message);
             if (tbody) {
-                tbody.innerHTML = `<tr><td colspan="6" class="empty-message">Error al cargar usuarios: ${data.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="empty-message">Error al cargar usuarios: ${data.message}</td></tr>`;
             }
         }
     } catch (error) {
         console.error('Error al cargar usuarios:', error);
         const tbody = document.getElementById('usuariosBody');
         if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="6" class="empty-message">Error de conexión al cargar usuarios</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="empty-message">Error de conexión al cargar usuarios</td></tr>`;
         }
     }
 }
+
 function renderTablaUsuarios(usuarios) {
     const tbody = document.getElementById('usuariosBody');
     if (!tbody) return;
@@ -45,7 +46,7 @@ function renderTablaUsuarios(usuarios) {
     console.log('Renderizando tabla con usuarios:', usuarios);
     
     if (usuarios.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-message">No hay usuarios registrados</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-message">No hay usuarios registrados</td></tr>`;
         return;
     }
     
@@ -62,17 +63,25 @@ function renderTablaUsuarios(usuarios) {
         
         const isMainAdmin = userId === 1;
         
+        // Fila con opacidad si está inactivo
+        const rowStyle = !user.activo ? 'style="opacity: 0.6;"' : '';
+
         html += `
-            <tr>
+            <tr ${rowStyle}>
                 <td>#${userId}</td>
                 <td><strong>${user.nombre}</strong></td>
+                <td>${user.correo || '<span style="color:#999;">Sin correo</span>'}</td> <!-- NUEVA COLUMNA -->
                 <td><span class="rol-badge ${rolClass}">${user.rol}</span></td>
                 <td><span class="estado-badge ${estadoClass}">${estadoText}</span></td>
                 <td>${formatearFecha(user.fecha_registro)}</td>
                 <td class="actions-cell">
                     ${!isMainAdmin ? `
                         <button class="btn-edit-user" data-id="${userId}" title="Editar">Editar</button>
-                        <button class="btn-delete-user" data-id="${userId}" title="Eliminar">Eliminar</button>
+                        <button class="btn-toggle-user ${user.activo ? 'btn-danger' : 'btn-success'}" 
+                                data-id="${userId}" 
+                                title="${user.activo ? 'Desactivar usuario' : 'Activar usuario'}">
+                            ${user.activo ? 'Desactivar' : 'Activar'}
+                        </button>
                     ` : `
                         <span style="color: #999; font-size:0.8rem;">Admin principal</span>
                     `}
@@ -91,43 +100,62 @@ function asignarEventosUsuarios() {
     document.querySelectorAll('.btn-edit-user').forEach(btn => {
         btn.removeEventListener('click', handleEditUser);
         btn.addEventListener('click', handleEditUser);
-        console.log(`Evento asignado a editar ID: ${btn.dataset.id}`);
     });
     
-    document.querySelectorAll('.btn-delete-user').forEach(btn => {
-        btn.removeEventListener('click', handleDeleteUser);
-        btn.addEventListener('click', handleDeleteUser);
-        console.log(`Evento asignado a eliminar ID: ${btn.dataset.id}`);
+    document.querySelectorAll('.btn-toggle-user').forEach(btn => {
+        btn.removeEventListener('click', handleToggleUser);
+        btn.addEventListener('click', handleToggleUser);
     });
 }
 
 function handleEditUser(e) {
     const userId = parseInt(this.dataset.id);
-    console.log('ID del botón:', userId);
-    console.log('Usuarios disponibles:', usuariosData);
-    
     const user = usuariosData.find(u => parseInt(u.id) === userId);
     
     if (user) {
-        console.log('Usuario encontrado:', user);
         abrirModalEditarUsuario(user);
     } else {
-        console.error('Usuario no encontrado para ID:', userId);
         alert('Usuario no encontrado. Intenta recargar la página.');
     }
 }
 
-function handleDeleteUser(e) {
+async function handleToggleUser(e) {
     const userId = parseInt(this.dataset.id);
-    console.log('ID del botón:', userId);
-    
     const user = usuariosData.find(u => parseInt(u.id) === userId);
     
-    if (user) {
-        confirmarEliminarUsuario(userId);
-    } else {
-        console.error('Usuario no encontrado para ID:', userId);
-        alert('Usuario no encontrado. Intenta recargar la página.');
+    if (!user) {
+        alert('Usuario no encontrado');
+        return;
+    }
+    
+    const nuevoEstado = !user.activo;
+    const accionTexto = nuevoEstado ? 'activar' : 'desactivar';
+    
+    if (!confirm(`¿Estás seguro de ${accionTexto} al usuario "${user.nombre}"?`)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(API_URL + 'usuarios.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'actualizar',
+                id: userId,
+                activo: nuevoEstado
+            })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            user.activo = nuevoEstado;
+            renderTablaUsuarios(usuariosData);
+        } else {
+            alert(`Error: ${result.message}`);
+        }
+    } catch (error) {
+        console.error('Error al cambiar estado:', error);
+        alert('Error de conexión');
     }
 }
 
@@ -135,21 +163,26 @@ function abrirModalCrearUsuario() {
     console.log('Abriendo modal crear usuario');
     const modal = document.getElementById('userModal');
     const title = document.getElementById('userModalTitle');
+    const selectRol = document.getElementById('userRol');
+    const rolGroup = selectRol.closest('.form-group');
     
-    if (!modal) {
-        console.error('Modal no encontrado');
-        return;
-    }
+    if (!modal) return;
     
     title.textContent = 'Nuevo Usuario';
     document.getElementById('userForm').reset();
     document.getElementById('userId').value = '';
+    document.getElementById('userCorreo').value = ''; // NUEVO: Limpiar correo
+    document.getElementById('userCorreo').required = true; // NUEVO: Obligatorio
     document.getElementById('userPassword').value = '';
     document.getElementById('userPassword').required = true;
     document.getElementById('userPassword').placeholder = 'Mínimo 3 caracteres';
-    document.getElementById('userRol').value = 'cliente';
+    selectRol.value = 'cliente';
     document.getElementById('userActivo').checked = true;
     document.getElementById('passwordRequired').textContent = '*';
+    
+    if (rolGroup) rolGroup.style.display = 'block';
+    selectRol.disabled = false;
+    Array.from(selectRol.options).forEach(opt => opt.disabled = false);
     
     modal.style.display = 'flex';
 }
@@ -158,21 +191,40 @@ function abrirModalEditarUsuario(user) {
     console.log('Editando usuario:', user.nombre);
     const modal = document.getElementById('userModal');
     const title = document.getElementById('userModalTitle');
+    const selectRol = document.getElementById('userRol');
+    const rolGroup = selectRol.closest('.form-group');
     
-    if (!modal) {
-        console.error('Modal no encontrado');
-        return;
-    }
+    if (!modal) return;
     
     title.textContent = `Editar Usuario: ${user.nombre}`;
     document.getElementById('userId').value = user.id;
     document.getElementById('userNombre').value = user.nombre;
+    document.getElementById('userCorreo').value = user.correo || ''; // NUEVO: Cargar correo
     document.getElementById('userPassword').value = '';
     document.getElementById('userPassword').required = false;
     document.getElementById('userPassword').placeholder = 'Dejar vacío para no cambiar';
-    document.getElementById('userRol').value = user.rol;
+    selectRol.value = user.rol;
     document.getElementById('userActivo').checked = user.activo;
     document.getElementById('passwordRequired').textContent = '';
+    
+    selectRol.disabled = false;
+    selectRol.innerHTML = `
+        <option value="cliente">Cliente</option>
+        <option value="empleado">Empleado</option>
+        <option value="admin">Administrador</option>
+    `;
+
+    if (user.rol === 'cliente') {
+        if (rolGroup) rolGroup.style.display = 'none';
+    } else {
+        if (rolGroup) rolGroup.style.display = 'block';
+        
+        if (user.rol === 'empleado') {
+            const optionCliente = selectRol.querySelector('option[value="cliente"]');
+            if (optionCliente) optionCliente.disabled = true;
+        }
+        selectRol.value = user.rol;
+    }
     
     modal.style.display = 'flex';
 }
@@ -183,12 +235,25 @@ async function guardarUsuario(event) {
     
     const userId = document.getElementById('userId').value;
     const nombre = document.getElementById('userNombre').value.trim();
+    const correo = document.getElementById('userCorreo').value.trim();
     const password = document.getElementById('userPassword').value;
-    const rol = document.getElementById('userRol').value;
     const activo = document.getElementById('userActivo').checked;
+    
+    const selectRol = document.getElementById('userRol');
+    const rolGroup = selectRol.closest('.form-group');
+    let rol = selectRol.value;
+    
+    if (rolGroup && rolGroup.style.display === 'none') {
+        rol = 'cliente';
+    }
     
     if (!nombre) {
         alert('El nombre de usuario es requerido');
+        return;
+    }
+
+    if (!correo) {
+        alert('El correo electrónico es requerido');
         return;
     }
     
@@ -209,6 +274,7 @@ async function guardarUsuario(event) {
         let data = {
             action: action,
             nombre: nombre,
+            correo: correo,
             rol: rol,
             activo: activo
         };
@@ -235,45 +301,6 @@ async function guardarUsuario(event) {
         }
     } catch (error) {
         console.error('Error al guardar usuario:', error);
-        alert('Error de conexión');
-    }
-}
-
-function confirmarEliminarUsuario(userId) {
-    console.log('Confirmando eliminación ID:', userId);
-    const user = usuariosData.find(u => parseInt(u.id) === userId);
-    if (!user) {
-        alert('Usuario no encontrado');
-        return;
-    }
-    
-    if (confirm(`¿Estás seguro de eliminar al usuario "${user.nombre}"?\n\nEsta acción no se puede deshacer.`)) {
-        eliminarUsuario(userId);
-    }
-}
-
-async function eliminarUsuario(userId) {
-    console.log('Eliminando usuario ID:', userId);
-    try {
-        const response = await fetch(API_URL + 'usuarios.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                action: 'eliminar',
-                id: userId
-            })
-        });
-        const result = await response.json();
-        console.log('Respuesta eliminar:', result);
-        
-        if (result.success) {
-            alert(`${result.message}`);
-            cargarUsuarios();
-        } else {
-            alert(`Error: ${result.message}`);
-        }
-    } catch (error) {
-        console.error('Error al eliminar usuario:', error);
         alert('Error de conexión');
     }
 }
@@ -321,5 +348,3 @@ window.cargarUsuarios = cargarUsuarios;
 window.abrirModalCrearUsuario = abrirModalCrearUsuario;
 window.cerrarModalUsuario = cerrarModalUsuario;
 window.guardarUsuario = guardarUsuario;
-
-console.log('admin-users.js cargado correctamente');

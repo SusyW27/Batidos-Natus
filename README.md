@@ -1,57 +1,64 @@
-# Batidos-Natus
-
-**Sistema de gestión de pedidos y facturación para tienda de batidos naturales.**
+# Batidos-Natus | Tienda de Batidos Naturales
 
 [![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/SusyW27/batidos-natus)](https://github.com/SusyW27/batidos-natus/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/SusyW27/batidos-natus)](https://github.com/SusyW27/batidos-natus/network)
-[![Estado](https://img.shields.io/badge/estado-finalizado-brightgreen)]()
 
----
+> **Sistema completo de e-commerce** para una tienda de batidos naturales con autenticación de usuarios, carrito de compras persistente y catálogo de productos. Desarrollado con HTML5, CSS3 y JavaScript vanilla.
 
-## **Descripción**
+## Tabla de Contenidos
+- [Demo](#-demo)
+- [Características](#-características)
+- [Tecnologías](#-tecnologías)
+- [Arquitectura](#-arquitectura)
+- [Base de Datos](#-base-de-datos)
+- [Instalación](#-instalación)
+- [Uso](#-uso)
+- [Estructura del Proyecto](#-estructura-del-proyecto)
+- [Flujo de Trabajo](#-flujo-de-trabajo)
+- [Contribuciones](#-contribuciones)
+- [Licencia](#-licencia)
 
-Batidos-Natus es un sistema completo de gestión para una tienda de batidos naturales. Permite a los clientes realizar pedidos en línea, a los empleados gestionar pedidos y facturación, y a los administradores controlar inventario, usuarios y reportes.
+## Demo
 
----
+**Credenciales de prueba:**
+- Usuario: `cliente1` | Contraseña: `batido123`
+- Usuario: `ana` | Contraseña: `natural`
+- Usuario: `juan` | Contraseña: `fruta`
 
-## **Características**
+## Características
 
-### **Roles de usuario**
-- **Cliente**: Ver catálogo, realizar pedidos, ver historial
-- **Empleado**: Gestionar pedidos, facturar, ver historial
-- **Administrador**: Control total (inventario, usuarios, reportes, gráficas)
+### Sistema de Autenticación
+- Registro de nuevos usuarios con validación
+- Inicio de sesión seguro
+- Persistencia de sesión con localStorage
+- Cierre de sesión automático
 
-### **Módulos principales**
-- **Catálogo de productos** con imágenes y descripciones
-- **Carrito de compras** en tiempo real
-- **Sistema de pedidos** con 3 estados (Pendiente, Pagado, Cancelado)
-- **Facturación** con múltiples métodos de pago
-- **Inventario** con alertas de stock bajo
-- **Dashboard** con gráficas y estadísticas
-- **Gestión de usuarios** (CRUD completo)
-- **Reportes PDF** exportables
+### Gestión de Compras
+- Catálogo de 6 batidos naturales
+- Agregar/eliminar productos del carrito
+- Ajuste de cantidades por producto
+- Cálculo automático del total
+- Proceso de checkout simulado
+- Carritos independientes por usuario
 
-### **Gráficas y reportes**
-- Ventas de los últimos 7 días
-- Distribución por estado
-- Ventas mensuales
-- Top 5 productos más vendidos
-- Exportación a PDF
+### Interfaz de Usuario
+- Diseño moderno con efecto glassmorphism
+- Paleta de colores naturales (verde/naranja)
+- Animaciones y transiciones suaves
+- Responsive para móviles, tablets y desktop
+- Feedback visual en todas las acciones
 
----
-
-## **Tecnologías utilizadas**
+## Tecnologías
 
 | Tecnología | Descripción |
 |------------|-------------|
-| **Frontend** | HTML5, CSS3, JavaScript (Vanilla) |
-| **Backend** | PHP 8.2 |
-| **Base de datos** | MySQL / MariaDB |
-| **Gráficas** | Chart.js |
-| **Reportes PDF** | html2canvas + jsPDF |
-| **Servidor local** | XAMPP |
+| **HTML5** | Estructura semántica del documento |
+| **CSS3** | Estilos con Flexbox, Grid, animaciones |
+| **JavaScript ES6+** | Lógica de negocio, manipulación del DOM |
+| **LocalStorage API** | Persistencia de datos (usuarios, carritos) |
 
----
+## Arquitectura
 
-## **Estructura del proyecto**
+### Patrón de Diseño
+El proyecto sigue una arquitectura modular basada en **separación de responsabilidades**:

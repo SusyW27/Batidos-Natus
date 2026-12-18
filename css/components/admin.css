@@ -333,17 +333,14 @@
     gap: 6px;
 }
 
-.usuarios-table .btn-edit-user,
-.usuarios-table .btn-delete-user {
+.usuarios-table .btn-edit-user {
     padding: 5px 10px;
     border: none;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 1rem;
+    font-size: 0.85rem;
+    font-weight: 500;
     transition: all 0.2s ease;
-}
-
-.usuarios-table .btn-edit-user {
     background: #3498db;
     color: white;
 }
@@ -352,13 +349,33 @@
     background: #2980b9;
 }
 
-.usuarios-table .btn-delete-user {
+/* Nuevos botones de toggle (Activar/Desactivar) */
+.btn-toggle-user {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-danger {
     background: #e74c3c;
     color: white;
 }
 
-.usuarios-table .btn-delete-user:hover {
+.btn-danger:hover {
     background: #c0392b;
+}
+
+.btn-success {
+    background: #27ae60;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #219150;
 }
 
 /* ==========================================

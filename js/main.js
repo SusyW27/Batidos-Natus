@@ -182,7 +182,42 @@ function initLogin() {
     const tabLogin = document.getElementById("tabLoginBtn");
     const tabRegister = document.getElementById("tabRegisterBtn");
     const formContainer = document.getElementById("authFormContainer");
-    
+    const urlParams = new URLSearchParams(window.location.search);
+    const resetToken = urlParams.get('reset');
+
+    if (resetToken) {
+        formContainer.innerHTML = `
+            <form id="resetForm" class="auth-form">
+                <p style="text-align:center; margin-bottom:15px; color:#2c5f2d; font-weight:600;">Restablecer Contraseña</p>
+                <div class="input-group">
+                    <label>Nueva Contraseña</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="newPassword" placeholder="Mínimo 3 caracteres" required>
+                    </div>
+                </div>
+                <button type="submit" class="auth-submit">Guardar Contraseña</button>
+                <div id="authMessage" class="error-msg"></div>
+            </form>
+        `;
+        
+        document.getElementById("resetForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const pass = document.getElementById("newPassword").value;
+            const msgDiv = document.getElementById("authMessage");
+            
+            const result = await restablecerContrasenaAPI(resetToken, pass);
+            if (result.success) {
+                msgDiv.style.color = "#2c5f2d";
+                msgDiv.innerText = "¡Contraseña cambiada! Redirigiendo...";
+                setTimeout(() => window.location.href = "login.html", 2000);
+            } else {
+                msgDiv.style.color = "#dc2626";
+                msgDiv.innerText = result.message;
+            }
+        });
+        return;
+    }
+
     function showLoginForm() {
         formContainer.innerHTML = `
             <form id="loginForm" class="auth-form">
@@ -194,16 +229,63 @@ function initLogin() {
                     <label>Contraseña</label>
                     <div class="password-wrapper">
                         <input type="password" id="loginPassword" placeholder="********" required>
-                        <button type="button" id="togglePasswordBtn" class="toggle-password-btn" title="Mostrar contraseña">
-                            ⨀
-                        </button>
+                        <button type="button" id="togglePasswordBtn" class="toggle-password-btn" title="Mostrar contraseña">⨀</button>
                     </div>
                 </div>
                 <button type="submit" class="auth-submit">Ingresar</button>
+                <div style="text-align:center; margin-top:10px;">
+                    <a href="#" id="forgotPasswordLink" style="color:#3498db; font-size:0.9rem; text-decoration:none;">¿Olvidaste tu contraseña?</a>
+                </div>
                 <div id="authMessage" class="error-msg"></div>
             </form>
         `;
         attachLoginEvent();
+        
+        document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            showForgotForm();
+        });
+    }
+
+    function showForgotForm() {
+        formContainer.innerHTML = `
+            <form id="forgotForm" class="auth-form">
+                <p style="text-align:center; font-size:0.9rem; margin-bottom:15px;">Ingresa tu correo registrado.</p>
+                <div class="input-group">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="forgotEmail" placeholder="tu@correo.com" required>
+                </div>
+                <button type="submit" class="auth-submit">Enviar Enlace</button>
+                <div style="text-align:center; margin-top:10px;">
+                    <a href="#" id="backToLoginLink" style="color:#2c5f2d; font-size:0.9rem; text-decoration:none;">← Volver al inicio</a>
+                </div>
+                <div id="authMessage" class="error-msg"></div>
+            </form>
+        `;
+        
+        document.getElementById('backToLoginLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            showLoginForm();
+        });
+        
+        document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmail').value;
+            const msgDiv = document.getElementById('authMessage');
+            
+            msgDiv.style.color = "#666";
+            msgDiv.innerText = "Enviando...";
+            
+            const result = await solicitarResetAPI(email);
+            if (result.success) {
+                msgDiv.style.color = "#2c5f2d";
+                msgDiv.innerText = result.message;
+                document.getElementById('forgotForm').reset();
+            } else {
+                msgDiv.style.color = "#dc2626";
+                msgDiv.innerText = result.message;
+            }
+        });
     }
     
     function showRegisterForm() {
@@ -214,12 +296,14 @@ function initLogin() {
                     <input type="text" id="regUsername" placeholder="Nombre único" required>
                 </div>
                 <div class="input-group">
+                    <label>Correo Electrónico</label>
+                    <input type="email" id="regCorreo" placeholder="tu@correo.com" required>
+                </div>
+                <div class="input-group">
                     <label>Contraseña</label>
                     <div class="password-wrapper">
                         <input type="password" id="regPassword" placeholder="Mínimo 3 caracteres" required>
-                        <button type="button" id="toggleRegisterPasswordBtn" class="toggle-password-btn" title="Mostrar contraseña">
-                            ⨀
-                        </button>
+                        <button type="button" id="toggleRegisterPasswordBtn" class="toggle-password-btn" title="Mostrar contraseña">⨀</button>
                     </div>
                 </div>
                 <button type="submit" class="auth-submit">Crear cuenta</button>
@@ -292,11 +376,11 @@ function initLogin() {
                 toggleBtn.addEventListener('click', function() {
                     if (passwordInput.type === 'password') {
                         passwordInput.type = 'text';
-                        toggleBtn.textContent = '⨀';
+                        toggleBtn.textContent = '⨂';
                         toggleBtn.title = 'Ocultar contraseña';
                     } else {
                         passwordInput.type = 'password';
-                        toggleBtn.textContent = '⨂';
+                        toggleBtn.textContent = '⨀';
                         toggleBtn.title = 'Mostrar contraseña';
                     }
                 });
@@ -305,10 +389,11 @@ function initLogin() {
             regForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const username = document.getElementById("regUsername").value.trim();
+                const email = document.getElementById("regCorreo").value.trim();
                 const password = document.getElementById("regPassword").value;
                 const msgDiv = document.getElementById("authMessage");
                             
-                const result = await registerUserAPI(username, password);
+                const result = await registerUserAPI(username, password, email);
                             
                 if (result.success) {
                     msgDiv.style.color = "#2c5f2d";
